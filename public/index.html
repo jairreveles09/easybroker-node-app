@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>EasyBroker Demo</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    .prop { border: 1px solid #ddd; padding: 10px; margin-bottom: 10px; }
+    .prop h3 { margin: 0 0 5px 0; }
+  </style>
+</head>
+<body>
+  <h1>Propiedades (Demo)</h1>
+  <div id="properties">Cargando...</div>
+
+  <script>
+    async function loadProperties() {
+      try {
+        const res = await fetch('/api/properties?page=1&limit=10');
+        const data = await res.json();
+
+        const list = data.content || data;
+        const container = document.getElementById('properties');
+        container.innerHTML = '';
+
+        if (!list || list.length === 0) {
+          container.innerHTML = '<p>No hay propiedades en staging.</p>';
+          return;
+        }
+
+        list.forEach(item => {
+          const div = document.createElement('div');
+          div.className = 'prop';
+
+          div.innerHTML = `
+            <h3>${item.title || item.name || 'Sin título'}</h3>
+            <p><strong>Ubicación:</strong> ${item.location?.name || 'Sin ubicación'}</p>
+            <p><strong>Precio:</strong> ${item.operations?.[0]?.amount || 'N/A'} ${item.operations?.[0]?.currency || ''}</p>
+          `;
+
+          container.appendChild(div);
+        });
+
+      } catch (err) {
+        document.getElementById('properties').innerText = 'Error cargando propiedades.';
+        console.error(err);
+      }
+    }
+
+    loadProperties();
+  </script>
+</body>
+</html>
